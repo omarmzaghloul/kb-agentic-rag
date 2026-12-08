@@ -1,16 +1,10 @@
-"""Parsing and indexing for local PDF and TXT documents."""
+"""Indexing for local PDF and TXT documents."""
 
 from pathlib import Path
 
 from rag.embeddings import EmbeddingModel
+from rag.parsing import parse_document as parse_document
 from rag.storage import VectorStore
-from schemas import Document
-
-
-def parse_document(path: Path) -> Document:
-    """Read a supported source file into a document record."""
-    # TODO: Extract text from PDF and TXT files and retain source information.
-    raise NotImplementedError
 
 
 def index_document(

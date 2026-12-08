@@ -34,6 +34,7 @@ indexing, and the planned user interface in one project.
 ├── rag/
 │   ├── __init__.py
 │   ├── ingestion.py
+│   ├── parsing.py
 │   ├── chunking.py
 │   ├── embeddings.py
 │   ├── storage.py
@@ -50,7 +51,8 @@ indexing, and the planned user interface in one project.
 | File or package | Responsibility |
 | --- | --- |
 | `agents/base.py` and `agents/state.py` | Define the common `run(state)` interface and carry question, evidence, answer, and execution state through the workflow. |
-| `rag/ingestion.py`, `rag/chunking.py`, and `rag/embeddings.py` | Define the interfaces for parsing PDF and TXT documents, splitting overlapping passages, and embedding both passages and queries with the same model. |
+| `rag/parsing.py` | Defines the interface for parsing PDF and TXT documents into `Document` records. |
+| `rag/ingestion.py`, `rag/chunking.py`, and `rag/embeddings.py` | Define the interfaces for indexing documents, splitting overlapping passages, and embedding both passages and queries with the same model. |
 | `rag/storage.py` and `rag/retrieval.py` | Define the local vector store and the interfaces for cosine similarity, semantic search, keyword search, hybrid search, and Top-K ranking. |
 | `schemas.py` | Defines records for documents, chunks, scored results, and conversation messages. |
 | `memory.py` | Defines the history interface for a single conversation session. |
