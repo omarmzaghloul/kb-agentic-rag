@@ -58,7 +58,7 @@ indexing, and the planned user interface in one project.
 | `memory.py` | Defines the history interface for a single conversation session. |
 | `tools.py` | Defines the callable tool registry and the shape of success and error responses. |
 | `app.py` and `ui/` | Reserve the entry point and modules for the planned Streamlit interface. |
-| `requirements.txt` and `.env.example` | Reserve the dependency list and show suggested environment settings for future implementation. |
+| `requirements.txt` and `.env.example` | List dependencies and show example environment settings. |
 | `.gitignore` and `data/` | Keep local settings, uploaded documents, and generated indexes out of version control while tracking the directory placeholders. |
 
 ## Agents
@@ -77,12 +77,10 @@ indexing, and the planned user interface in one project.
 
 ## Intended stack and development status
 
-The scaffold uses Python 3.10 or later and standard-library imports. It contains
-data records, class and function signatures, and TODOs. The entry point and
-dependency list are empty. Agent execution,
-retrieval, storage operations, and tool execution are planned. Individual agents
-can use their own models, providers, APIs, and inference libraries. Dependencies
-will be selected as the components are implemented.
+The project uses Python 3.10 or later. Document chunks and queries are embedded
+locally with Sentence Transformers. The first use of a model from Hugging Face
+downloads its files if they are missing from the local cache. The entry point,
+agent execution, storage operations, and tool execution are planned.
 
 Configuration will come from environment variables and a local `.env` file.
 Streamlit is planned for the GUI. GUI implementation, evaluation, and testing
