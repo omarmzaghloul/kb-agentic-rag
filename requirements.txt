@@ -1,0 +1,5 @@
+numpy
+sentence-transformers
+docling
+streamlit
+python-dotenv
