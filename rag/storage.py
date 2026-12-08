@@ -22,8 +22,10 @@ class VectorStore:
         document: Document,
         chunks: Sequence[Chunk],
         embeddings: Sequence[Sequence[float]],
+        *,
+        replace_existing: bool = False,
     ) -> None:
-        """Add document metadata and matching chunks and embeddings."""
+        """Add aligned chunks and embeddings, optionally replacing a document's rows."""
         if len(chunks) != len(embeddings):
             raise ValueError("Chunks and embeddings must contain the same number of rows.")
 
@@ -51,6 +53,15 @@ class VectorStore:
             dimensions = len(self.embeddings[0])
             if any(len(embedding) != dimensions for embedding in embedding_list):
                 raise ValueError("New embeddings do not match the existing index dimensions.")
+
+        if replace_existing and document.id in self.document_sources:
+            retained = [
+                (chunk, embedding)
+                for chunk, embedding in zip(self.chunks, self.embeddings, strict=True)
+                if chunk.document_id != document.id
+            ]
+            self.chunks = [chunk for chunk, _ in retained]
+            self.embeddings = [embedding for _, embedding in retained]
 
         self.document_sources[document.id] = document.source_path
         self.chunks.extend(chunk_list)

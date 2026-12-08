@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+from rag.chunking import chunk_text
 from rag.embeddings import EmbeddingModel
 from rag.parsing import parse_document as parse_document
 from rag.storage import VectorStore
+from schemas import Chunk
 
 
 def index_document(
@@ -15,7 +17,12 @@ def index_document(
     chunk_size: int,
     chunk_overlap: int,
 ) -> None:
-    """Parse a source file and add its passages and embeddings to the index."""
-    # TODO: Chunk the text, embed the chunks, normalize the embeddings, and
-    # store the document metadata with the aligned chunks and vectors.
-    raise NotImplementedError
+    """Index a source file, replacing any previous chunks for that document."""
+    document = parse_document(path)
+    passages = chunk_text(document.text, chunk_size, chunk_overlap)
+    chunks = [
+        Chunk(id=f"{document.id}_chunk_{index}", document_id=document.id, text=passage)
+        for index, passage in enumerate(passages, start=1)
+    ]
+    embeddings = embedding_model.embed_texts(passages)
+    store.add(document, chunks, embeddings, replace_existing=True)
