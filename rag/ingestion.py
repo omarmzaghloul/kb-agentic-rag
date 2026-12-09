@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from rag.chunking import chunk_text
 from rag.embeddings import EmbeddingModel
 from rag.parsing import parse_document as parse_document
 from rag.storage import VectorStore
