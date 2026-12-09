@@ -1,27 +1,23 @@
-"""Parsing and indexing for local PDF and TXT documents."""
+"""Index question-and-answer chunks from PDFs."""
 
 from pathlib import Path
 
+from rag.chunking import chunk_questions_and_answers
 from rag.embeddings import EmbeddingModel
+from rag.parsing import extract_text_from_pdf
 from rag.storage import VectorStore
-from schemas import Document
-
-
-def parse_document(path: Path) -> Document:
-    """Read a supported source file into a document record."""
-    # TODO: Extract text from PDF and TXT files and retain source information.
-    raise NotImplementedError
 
 
 def index_document(
-    path: Path,
-    embedding_model: EmbeddingModel,
-    store: VectorStore,
-    *,
-    chunk_size: int,
-    chunk_overlap: int,
-) -> None:
-    """Parse a source file and add its passages and embeddings to the index."""
-    # TODO: Chunk the text, embed the chunks, normalize the embeddings, and
-    # store the document metadata with the aligned chunks and vectors.
-    raise NotImplementedError
+    path: str | Path, embedding_model: EmbeddingModel, store: VectorStore
+) -> list[dict]:
+    """Embed and store the PDF's question-and-answer chunks, then return them."""
+    pdf_path = Path(path)
+    text = extract_text_from_pdf(str(pdf_path))
+    chunks = chunk_questions_and_answers(text)
+    for chunk in chunks:
+        chunk["document_name"] = pdf_path.name
+
+    embeddings = embedding_model.embed_texts([chunk["text"] for chunk in chunks])
+    store.add(chunks, embeddings, source_path=pdf_path)
+    return chunks
