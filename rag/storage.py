@@ -3,38 +3,35 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from schemas import Chunk, Document
-
 
 class VectorStore:
-    """Hold chunks and their embeddings in the same order."""
+    """Hold chunk dictionaries and their embeddings in the same order."""
 
     def __init__(self) -> None:
-        self.document_sources: dict[str, Path] = {}
-        self.chunks: list[Chunk] = []
+        self.chunks: list[dict] = []
         self.embeddings: list[list[float]] = []
+        self._source_paths: list[Path] = []
 
     def add(
         self,
-        document: Document,
-        chunks: Sequence[Chunk],
+        chunks: Sequence[dict],
         embeddings: Sequence[Sequence[float]],
+        *,
+        source_path: Path,
     ) -> None:
-        """Add document metadata and matching chunks and embeddings."""
-        # TODO: Record document metadata and add aligned chunks and vectors.
-        raise NotImplementedError
+        """Store aligned chunks and embeddings, replacing rows from the same source file."""
+        if len(chunks) != len(embeddings):
+            raise ValueError("Chunk and embedding counts must match")
 
-    def delete(self, chunk_ids: Sequence[str]) -> None:
-        """Delete the specified chunks and the corresponding embedding rows."""
-        # TODO: Remove matching chunks and embeddings while preserving alignment.
-        raise NotImplementedError
+        source_path = source_path.resolve()
+        new_chunks = [chunk.copy() for chunk in chunks]
+        new_embeddings = [list(embedding) for embedding in embeddings]
+        kept_indices = [
+            index for index, path in enumerate(self._source_paths) if path != source_path
+        ]
+        kept_paths = [self._source_paths[index] for index in kept_indices]
+        self.chunks[:] = [self.chunks[index] for index in kept_indices] + new_chunks
+        self.embeddings[:] = [self.embeddings[index] for index in kept_indices] + new_embeddings
+        self._source_paths[:] = kept_paths + [source_path] * len(new_chunks)
 
-    def load(self, index_dir: Path) -> None:
-        """Load document metadata, chunks, and embeddings into memory."""
-        # TODO: Read the JSON and NumPy files and verify the index is aligned.
-        raise NotImplementedError
 
-    def save(self, index_dir: Path) -> None:
-        """Persist the current index to the configured directory."""
-        # TODO: Write documents.json, chunks.json, and embeddings.npy.
-        raise NotImplementedError

@@ -50,13 +50,13 @@ indexing, and the planned user interface in one project.
 | File or package | Responsibility |
 | --- | --- |
 | `agents/base.py` and `agents/state.py` | Define the common `run(state)` interface and carry question, evidence, answer, and execution state through the workflow. |
-| `rag/ingestion.py`, `rag/chunking.py`, and `rag/embeddings.py` | Define the interfaces for parsing PDF and TXT documents, splitting overlapping passages, and embedding both passages and queries with the same model. |
+| `rag/ingestion.py`, `rag/chunking.py`, and `rag/embeddings.py` | Cover document indexing, passage splitting, and local embeddings for passages and queries. |
 | `rag/storage.py` and `rag/retrieval.py` | Define the local vector store and the interfaces for cosine similarity, semantic search, keyword search, hybrid search, and Top-K ranking. |
 | `schemas.py` | Defines records for documents, chunks, scored results, and conversation messages. |
 | `memory.py` | Defines the history interface for a single conversation session. |
 | `tools.py` | Defines the callable tool registry and the shape of success and error responses. |
 | `app.py` and `ui/` | Reserve the entry point and modules for the planned Streamlit interface. |
-| `requirements.txt` and `.env.example` | Reserve the dependency list and show suggested environment settings for future implementation. |
+| `requirements.txt` and `.env.example` | List dependencies and show example environment settings. |
 | `.gitignore` and `data/` | Keep local settings, uploaded documents, and generated indexes out of version control while tracking the directory placeholders. |
 
 ## Agents
@@ -75,12 +75,12 @@ indexing, and the planned user interface in one project.
 
 ## Intended stack and development status
 
-The scaffold uses Python 3.10 or later and standard-library imports. It contains
-data records, class and function signatures, and TODOs. The entry point and
-dependency list are empty. Agent execution,
-retrieval, storage operations, and tool execution are planned. Individual agents
-can use their own models, providers, APIs, and inference libraries. Dependencies
-will be selected as the components are implemented.
+The project uses Python 3.10 or later. `EmbeddingModel` uses Sentence Transformers
+to produce normalized vectors locally. Pass the model name to `EmbeddingModel`,
+then call `embed_texts` for a batch of passages or `embed_query` for a single query.
+The first use of a Hugging Face model downloads the model files if they are not
+already cached. Agent execution, retrieval, storage operations, tool execution,
+and the application entry point are planned.
 
 Configuration will come from environment variables and a local `.env` file.
 Streamlit is planned for the GUI. GUI implementation, evaluation, and testing
@@ -94,7 +94,7 @@ written to `data/index/` using three files.
 | Index file | Contents |
 | --- | --- |
 | `documents.json` | Source document metadata, such as the document ID and path. |
-| `chunks.json` | Chunk text and source metadata, including the document ID and PDF page when available. |
+| `chunks.json` | Chunk text and source metadata, including the document name and PDF page when available. |
 | `embeddings.npy` | A NumPy embedding matrix. Each row corresponds to the chunk at the same position in `chunks.json`. |
 
 Indexing will normalize embeddings before writing them. The application will

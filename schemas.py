@@ -5,30 +5,13 @@ from pathlib import Path
 from typing import Literal
 
 
-@dataclass
-class Document:
-    """A parsed source document and its path."""
-
-    id: str
-    source_path: Path
-    text: str
-
-
-@dataclass
-class Chunk:
-    """A passage with its source document and optional PDF page number."""
-
-    id: str
-    document_id: str
-    text: str
-    page_number: int | None = None
 
 
 @dataclass
 class RetrievedChunk:
     """A chunk paired with its score for the current query."""
 
-    chunk: Chunk
+    chunk: dict
     score: float
 
 
