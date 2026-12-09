@@ -25,3 +25,9 @@ class EmbeddingModel:
             show_progress_bar=False,
         )
         return vectors.tolist()
+
+    def embed_query(self, text: str) -> list[float]:
+        if not isinstance(text, str) or not text.strip():
+            return []
+        vectors = self.embed_texts([text])
+        return vectors[0] if vectors else []

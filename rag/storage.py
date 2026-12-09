@@ -1,6 +1,8 @@
 """In-memory vector store with planned JSON and NumPy persistence."""
 
 import json
+import os
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -56,6 +58,33 @@ class VectorStore:
         self.chunks.extend(chunk_list)
         self.embeddings.extend(embedding_list)
 
+    def replace(
+        self,
+        document: Document,
+        chunks: Sequence[Chunk],
+        embeddings: Sequence[Sequence[float]],
+    ) -> None:
+        """Replace an existing document and its chunks atomically in memory."""
+        matching_chunk_ids = [
+            chunk.id for chunk in self.chunks if chunk.document_id == document.id
+        ]
+        if matching_chunk_ids:
+            self.delete_document(document.id)
+        self.add(document, chunks, embeddings)
+
+    def find_document_id_by_name(self, name: str) -> str | None:
+        for document_id, source_path in self.document_sources.items():
+            if source_path.name == name:
+                return document_id
+        return None
+
+    def delete_document(self, document_id: str) -> None:
+        if document_id not in self.document_sources:
+            return
+        chunk_ids = [chunk.id for chunk in self.chunks if chunk.document_id == document_id]
+        self.delete(chunk_ids)
+        self.document_sources.pop(document_id, None)
+
     def delete(self, chunk_ids: Sequence[str]) -> None:
         """Delete the specified chunks and the corresponding embedding rows."""
         ids = set(chunk_ids)
@@ -89,9 +118,12 @@ class VectorStore:
             if not path.is_file()
         ]
         if missing:
-            raise FileNotFoundError(
-                f"Missing index files: {', '.join(missing)}"
-            )
+            if len(missing) == 3:
+                self.document_sources = {}
+                self.chunks = []
+                self.embeddings = []
+                return
+            raise FileNotFoundError(f"Missing index files: {', '.join(missing)}")
 
         with documents_path.open("r", encoding="utf-8") as file:
             documents_data = json.load(file)
@@ -119,6 +151,7 @@ class VectorStore:
                     document_id=str(item["document_id"]),
                     text=str(item["text"]),
                     page_number=item.get("page_number"),
+                    source_name=item.get("source_name"),
                 )
             except KeyError as error:
                 raise ValueError(
@@ -168,17 +201,23 @@ class VectorStore:
                 "document_id": chunk.document_id,
                 "text": chunk.text,
                 "page_number": chunk.page_number,
+                "source_name": chunk.source_name,
             }
             for chunk in self.chunks
         ]
 
-        with (index_dir / "documents.json").open("w", encoding="utf-8") as file:
-            json.dump(documents_data, file, ensure_ascii=False, indent=2)
-        with (index_dir / "chunks.json").open("w", encoding="utf-8") as file:
-            json.dump(chunks_data, file, ensure_ascii=False, indent=2)
-
-        if self.embeddings:
-            embedding_matrix = np.asarray(self.embeddings, dtype=np.float32)
-        else:
-            embedding_matrix = np.empty((0, 0), dtype=np.float32)
-        np.save(index_dir / "embeddings.npy", embedding_matrix)
+        # Write all three files in a temporary directory, then replace the final
+        # files only after serialization succeeds.
+        with tempfile.TemporaryDirectory(dir=index_dir) as temporary:
+            temporary_dir = Path(temporary)
+            with (temporary_dir / "documents.json").open("w", encoding="utf-8") as file:
+                json.dump(documents_data, file, ensure_ascii=False, indent=2)
+            with (temporary_dir / "chunks.json").open("w", encoding="utf-8") as file:
+                json.dump(chunks_data, file, ensure_ascii=False, indent=2)
+            if self.embeddings:
+                embedding_matrix = np.asarray(self.embeddings, dtype=np.float32)
+            else:
+                embedding_matrix = np.empty((0, 0), dtype=np.float32)
+            np.save(temporary_dir / "embeddings.npy", embedding_matrix)
+            for name in ("documents.json", "chunks.json", "embeddings.npy"):
+                os.replace(temporary_dir / name, index_dir / name)

@@ -2,6 +2,7 @@
 
 import math
 import re
+from collections import Counter
 from collections.abc import Sequence
 
 from rag.storage import VectorStore
@@ -35,6 +36,8 @@ def semantic_search(
     """Retrieve the top chunks by embedding similarity."""
     if top_k <= 0:
         return []
+    if not query_embedding:
+        return []
 
     if len(store.chunks) != len(store.embeddings):
         raise ValueError("Chunks and embeddings are not aligned.")
@@ -50,7 +53,7 @@ def semantic_search(
 
 
 def keyword_search(query: str, store: VectorStore, top_k: int) -> list[RetrievedChunk]:
-    """Retrieve the top chunks by lexical relevance."""
+    """Retrieve the top chunks using BM25 lexical ranking."""
     if top_k <= 0:
         return []
 
@@ -59,15 +62,29 @@ def keyword_search(query: str, store: VectorStore, top_k: int) -> list[Retrieved
         return []
 
     unique_terms = set(query_terms)
-    results: list[RetrievedChunk] = []
-
+    document_term_counts = []
+    document_lengths = []
     for chunk in store.chunks:
         chunk_terms = re.findall(r"[^\W_]+", chunk.text.lower(), flags=re.UNICODE)
-        term_counts = {}
-        for term in chunk_terms:
-            term_counts[term] = term_counts.get(term, 0) + 1
-
-        score = float(sum(term_counts.get(term, 0) for term in unique_terms))
+        document_lengths.append(len(chunk_terms))
+        counts = Counter(chunk_terms)
+        document_term_counts.append(counts)
+    average_length = (sum(document_lengths) / len(document_lengths)) if document_lengths else 0.0
+    document_count = len(store.chunks)
+    results: list[RetrievedChunk] = []
+    k1 = 1.5
+    b = 0.75
+    for index, chunk in enumerate(store.chunks):
+        score = 0.0
+        length = document_lengths[index]
+        for term in unique_terms:
+            frequency = document_term_counts[index].get(term, 0)
+            if frequency == 0:
+                continue
+            containing = sum(1 for counts in document_term_counts if counts.get(term, 0) > 0)
+            inverse_document_frequency = math.log(1.0 + (document_count - containing + 0.5) / (containing + 0.5))
+            normalization = frequency + k1 * (1.0 - b + b * length / max(average_length, 1.0))
+            score += inverse_document_frequency * (frequency * (k1 + 1.0)) / normalization
         if score > 0.0:
             results.append(RetrievedChunk(chunk=chunk, score=score))
 
@@ -97,22 +114,20 @@ def hybrid_search(
     if top_k <= 0:
         return []
 
-    combined: dict[str, RetrievedChunk] = {}
-
-    for result in semantic_search(query_embedding, store, top_k=max(top_k, len(store.chunks))):
-        combined[result.chunk.id] = RetrievedChunk(
-            chunk=result.chunk,
-            score=result.score,
-        )
-
-    for result in keyword_search(query, store, top_k=max(top_k, len(store.chunks))):
-        existing = combined.get(result.chunk.id)
-        if existing is None:
-            combined[result.chunk.id] = RetrievedChunk(
-                chunk=result.chunk,
-                score=result.score,
-            )
-        else:
-            existing.score += result.score
-
-    return rank_top_k(list(combined.values()), top_k)
+    k = 60
+    candidate_count = max(top_k, len(store.chunks))
+    semantic = semantic_search(query_embedding, store, candidate_count)
+    keyword = keyword_search(query, store, candidate_count)
+    chunks: dict[str, object] = {}
+    scores: dict[str, float] = {}
+    for rank, result in enumerate(semantic, start=1):
+        chunks[result.chunk.id] = result.chunk
+        scores[result.chunk.id] = scores.get(result.chunk.id, 0.0) + 1.0 / (k + rank)
+    for rank, result in enumerate(keyword, start=1):
+        chunks[result.chunk.id] = result.chunk
+        scores[result.chunk.id] = scores.get(result.chunk.id, 0.0) + 1.0 / (k + rank)
+    combined = [
+        RetrievedChunk(chunk=chunk, score=scores[chunk_id])
+        for chunk_id, chunk in chunks.items()
+    ]
+    return rank_top_k(combined, top_k)

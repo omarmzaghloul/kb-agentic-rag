@@ -3,3 +3,7 @@ sentence-transformers
 docling
 streamlit
 python-dotenv
+pypdf
+pydantic
+pytest
+pandas

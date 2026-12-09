@@ -3,7 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
-from schemas import ConversationMessage, RetrievedChunk
+from schemas import (AgentExecutionEvent, ConversationMessage, RetrievedChunk,
+                     GradingResult, VerificationResult)
 
 
 @dataclass
@@ -24,4 +25,9 @@ class AgentState:
     retrieval_attempts: int = 0
     answer_revision_attempts: int = 0
     errors: list[str] = field(default_factory=list)
-    events: list[str] = field(default_factory=list)
+    events: list[AgentExecutionEvent] = field(default_factory=list)
+    event_summaries: list[str] = field(default_factory=list)
+    grading: GradingResult | None = None
+    verification: VerificationResult | None = None
+    latest_decision: str = ""
+    grounded: bool = False

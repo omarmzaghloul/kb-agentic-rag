@@ -4,6 +4,7 @@ from functools import lru_cache
 import hashlib
 import re
 from pathlib import Path
+import os
 
 from docling.datamodel.base_models import ConversionStatus
 from docling.document_converter import DocumentConverter
@@ -89,9 +90,26 @@ def parse_document(path: Path) -> Document:
 
     if source_path.stat().st_size == 0:
         raise ValueError(f"Document is empty: {source_path}")
+    if source_path.stat().st_size > 50 * 1024 * 1024:
+        raise ValueError(f"Document exceeds the 50 MB size limit: {source_path}")
 
+    pages: dict[int, str] = {}
     if suffix == ".pdf":
-        text = _normalize_markdown_whitespace(_extract_pdf_markdown(source_path))
+        try:
+            from pypdf import PdfReader
+            reader = PdfReader(str(source_path))
+            for number, pdf_page in enumerate(reader.pages, start=1):
+                page_text = _normalize_text_whitespace(pdf_page.extract_text() or "")
+                if page_text:
+                    pages[number] = page_text
+        except Exception:
+            try:
+                markdown = _extract_pdf_markdown(source_path)
+                text = _normalize_markdown_whitespace(markdown)
+                pages = {1: text}
+            except Exception as exc:
+                raise ValueError(f"Invalid or unreadable PDF file: {source_path}") from exc
+        text = "\n\n".join(pages.values())
     else:
         text = _normalize_text_whitespace(_extract_txt(source_path))
     if not text:
