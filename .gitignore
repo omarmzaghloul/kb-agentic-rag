@@ -24,7 +24,5 @@ __pycache__/
 *.sublime-workspace
 
 # Uploaded documents and generated indexes
-/data/documents/*
 !/data/documents/.gitkeep
-/data/index/*
 !/data/index/.gitkeep
