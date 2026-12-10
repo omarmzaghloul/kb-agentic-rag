@@ -21,11 +21,11 @@ class ToolRegistry:
 
     def register(self, name: str, tool: Callable[..., object]) -> None:
         """Register a callable under a tool name."""
-        # TODO: Validate the name and register the callable.
-        raise NotImplementedError
+        self._tools[name] = tool
 
     def execute(self, name: str, parameters: Mapping[str, object]) -> ToolResult:
         """Execute a named tool and return its outcome."""
-        # TODO: Resolve the tool, validate parameters, and return an outcome
-        # for a successful call or a lookup, validation, or execution error.
-        raise NotImplementedError
+        try:
+            return ToolResult(success=True, output=self._tools[name](**parameters))
+        except Exception as error:
+            return ToolResult(success=False, error=f"{name} failed: {error}")

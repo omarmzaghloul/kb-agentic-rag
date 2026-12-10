@@ -25,3 +25,5 @@ class AgentState:
     answer_revision_attempts: int = 0
     errors: list[str] = field(default_factory=list)
     events: list[str] = field(default_factory=list)
+    top_k: int = 3
+    retrieval_mode: Literal["semantic", "keyword", "hybrid"] = "hybrid"
