@@ -1,103 +1,79 @@
 # Academic Agentic RAG
 
-This Python project is a scaffold for an academic retrieval-augmented generation
-(RAG) system. The goal is to answer questions about a local collection of PDF and
-TXT documents, cite the passages behind each answer, and verify that the evidence
-covers the question. It uses a modular monolith with agent coordination, local
-indexing, and the planned user interface in one project.
+A Streamlit app for asking questions about a collection of educational PDFs. Document answers link to source passages with citations such as `[C1]`. The project includes 20 PDFs, a nine-agent workflow and an offline comparison benchmark.
 
-## Project structure
+## Run the app
 
-```text
-.
-├── app.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── README.md
-├── schemas.py
-├── memory.py
-├── tools.py
-├── agents/
-│   ├── __init__.py
-│   ├── base.py
-│   ├── state.py
-│   ├── supervisor.py
-│   ├── router.py
-│   ├── planner.py
-│   ├── rewriter.py
-│   ├── retriever.py
-│   ├── reranker.py
-│   ├── grader.py
-│   ├── generator.py
-│   └── verifier.py
-├── rag/
-│   ├── __init__.py
-│   ├── ingestion.py
-│   ├── chunking.py
-│   ├── embeddings.py
-│   ├── storage.py
-│   └── retrieval.py
-├── ui/
-│   └── .gitkeep
-└── data/
-    ├── documents/
-    │   └── .gitkeep
-    └── index/
-        └── .gitkeep
+From the project root, use Python 3.10 or later. These commands use PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-| File or package | Responsibility |
+Keep your existing `.env` when one is present. Set `GEMINI_API_KEY` for interactive chat. `GEMINI_MODEL` selects the shared answer model and defaults to `gemini-flash-latest`. `EMBEDDING_MODEL` and `CROSS_ENCODER_MODEL` select the local embedding and reranking models. Their example settings are `BAAI/bge-m3` and `cross-encoder/ms-marco-MiniLM-L-6-v2`. First use of an uncached local model requires downloading its weights. Chat sends the question, relevant history and selected passages to Gemini. Opening the app and indexing PDFs do not invoke Gemini. [Gemini model names](https://ai.google.dev/gemini-api/docs/models)
+
+1. Open **Knowledge Base**. Select a bundled PDF or add an upload, then click **Index / reindex selected** or **Index all PDFs**. Inspect the extracted chunks, counts and indexing status here.
+2. In **Retrieval Settings**, choose keyword, semantic or hybrid search, Top K per query, and the maximum number of evidence-text characters passed downstream.
+3. In **Chat**, ask a question. For the electricity and circuits sample, try *What does a voltmeter measure?* Use the conversation selector for separate histories and **Clear history** to reset the active conversation.
+4. Open **Sources** for cited excerpts and page numbers. **Agent Activity** shows decisions, timings, retrieval rounds, revisions and errors for a selected turn.
+
+The entry point wires the models, registry and agents. Each Streamlit session has one in-memory vector store shared by ingestion and retrieval, including across its conversations. Reindexing replaces the rows for that source. Removing a bundled document clears its index rows and preserves the original PDF. Uploaded PDFs use a session-specific temporary directory. The index and conversation memory last for the session.
+
+## Agent workflow
+
+| Agent | Responsibility |
 | --- | --- |
-| `agents/base.py` and `agents/state.py` | Define the common `run(state)` interface and carry question, evidence, answer, and execution state through the workflow. |
-| `rag/ingestion.py`, `rag/chunking.py`, and `rag/embeddings.py` | Cover document indexing, passage splitting, and local embeddings for passages and queries. |
-| `rag/storage.py` and `rag/retrieval.py` | Define the local vector store and the interfaces for cosine similarity, semantic search, keyword search, hybrid search, and Top-K ranking. |
-| `schemas.py` | Defines records for documents, chunks, scored results, and conversation messages. |
-| `memory.py` | Defines the history interface for a single conversation session. |
-| `tools.py` | Defines the callable tool registry and the shape of success and error responses. |
-| `app.py` and `ui/` | Reserve the entry point and modules for the planned Streamlit interface. |
-| `requirements.txt` and `.env.example` | List dependencies and show example environment settings. |
-| `.gitignore` and `data/` | Keep local settings, uploaded documents, and generated indexes out of version control while tracking the directory placeholders. |
+| Supervisor | Runs the conditional workflow, records step durations and decisions, and enforces retry limits. |
+| Router | Chooses clarification, general assistance or document retrieval. Flags questions that need planning or rewriting. |
+| Planner | Splits a complex request into independently searchable subquestions. |
+| Rewriter | Uses history, earlier queries and evidence gaps to produce fresh standalone queries. |
+| Retriever | Calls registered keyword, semantic or hybrid search against the shared store. |
+| Reranker | Scores the candidates with the configured cross-encoder. |
+| Grader | Selects evidence, maps subquestions to supporting passages and identifies gaps. |
+| Generator | Drafts an answer with inline chunk IDs, or labels general answers as not document-grounded. Revises drafts using verifier feedback. |
+| Verifier | Checks citation IDs, grounding and completeness, then accepts, requests a revision or asks for more evidence. |
 
-## Agents
+Clarification ends the turn immediately. General questions proceed to generation and verification. Document questions take the retrieval path with planning and rewriting when needed. Further searches retain earlier candidates. Before grading, the supervisor deduplicates ranked passages, clips evidence to the character budget and assigns local citation IDs on copies. The PDF index keeps its original chunk dictionaries. Defaults allow three retrieval rounds in total and one answer revision per turn. Exhausting a limit returns an explicit insufficiency or failure message.
 
-| Agent | Planned responsibility |
+The existing PDF parser and chunker support numbered questions with their answers. Free-form documents, TXT ingestion, and user-selected chunk size or overlap are postponed because they require changes to that pipeline. The app shows the active chunking policy. Index storage is in RAM.
+
+## Offline tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q test
+```
+
+The nine short tests cover one agent each using local fixtures and fake model outputs. The tests require neither credentials nor model downloads.
+
+## Evaluation
+
+`data/evaluation_questions.json` contains 23 cases covering single-document answers, multi-document synthesis, follow-ups with supplied history, ambiguous requests and information missing from the collection. Each has a reference answer or expected outcome. Source references in the dataset use `filename.pdf#question_number`.
+
+`evaluation.run_evaluation` exercises three approaches with the same cases, histories and offline answer model. Direct LLM answers the question directly. Traditional RAG performs one retrieval round before generation. Agentic RAG uses the supervisor. The function accepts a replay or test model with `offline = True` and requires the agents to share it. Test-double outputs are for checking the pipeline and do not measure Gemini quality.
+
+**Evaluation** in the GUI scores existing recorded answers locally. Upload a JSON object containing a shared `model` name and a `runs` list. Include one run for each of `Direct LLM`, `Traditional RAG` and `Agentic RAG` for each selected case. Each run supplies:
+
+- `id` from the dataset, `approach`, the verbatim `answer`, and `status` (`answered`, `clarification`, `insufficient_evidence` or `failed`).
+- For grounded answers, `evidence` mapping each available citation ID to its passage text.
+- Recorded `latency_ms`, `agent_calls`, `retrieval_rounds` and `token_usage` when available. Omit unavailable measurements or use JSON null.
+
+The GUI shows mean scores by approach, the recorded answers alongside their references and a failed-cases filter. A local file can also be scored from the command line.
+
+```powershell
+.\.venv\Scripts\python.exe evaluation.py recorded_comparison.json
+```
+
+| Metric | Definition |
 | --- | --- |
-| Supervisor | Manages shared state, selects workflow steps, enforces retrieval and answer revision limits, and records failures and execution events. |
-| Router | Determines whether a question is general, knowledge-based, or needs clarification. |
-| Planner | Identifies complex questions and decomposes them into subquestions. |
-| Rewriter | Resolves follow-up references and reformulates questions into standalone retrieval queries. |
-| Retriever | Calls retrieval tools and returns ranked chunks. |
-| Reranker | Reorders retrieved chunks by relevance to the question. |
-| Grader | Checks evidence relevance, sufficiency, and coverage. |
-| Generator | Drafts an answer from accepted evidence and cites its sources. |
-| Verifier | Checks answer claims against their citations and verifies completeness. |
+| Answer correctness | For answerable cases, fraction of reference concepts matched by a listed phrase or synonym. For clarification and abstention, checks the expected status and a nonempty response. |
+| Faithfulness | Fraction of unique answer content words present in cited passages. A lexical proxy for support. |
+| Citation validity | Fraction of cited IDs present in the supplied evidence map. An answered grounded case with no citations scores zero. |
+| Response latency | Elapsed milliseconds for the approach or the latency supplied with a recording. Offline replay timing describes local execution. |
+| Agent calls | Number of executed agent steps. Direct generation uses zero and the traditional baseline calls the retriever once. |
+| Retrieval rounds | Number of retrieval passes, including retries. |
+| Token usage | Model-reported total token difference for the run or the value supplied with a recording. Unavailable counts display as N/A. |
 
-## Intended stack and development status
-
-The project uses Python 3.10 or later. `EmbeddingModel` uses Sentence Transformers
-to produce normalized vectors locally. Pass the model name to `EmbeddingModel`,
-then call `embed_texts` for a batch of passages or `embed_query` for a single query.
-The first use of a Hugging Face model downloads the model files if they are not
-already cached. Agent execution, retrieval, storage operations, tool execution,
-and the application entry point are planned.
-
-Configuration will come from environment variables and a local `.env` file.
-Streamlit is planned for the GUI. GUI implementation, evaluation, and testing
-will be added in later development stages.
-
-## Planned local storage
-
-Original PDF and TXT files will live in `data/documents/`. The index will be
-written to `data/index/` using three files.
-
-| Index file | Contents |
-| --- | --- |
-| `documents.json` | Source document metadata, such as the document ID and path. |
-| `chunks.json` | Chunk text and source metadata, including the document name and PDF page when available. |
-| `embeddings.npy` | A NumPy embedding matrix. Each row corresponds to the chunk at the same position in `chunks.json`. |
-
-Indexing will normalize embeddings before writing them. The application will
-load the index into memory at runtime, and retrieval will operate on that
-in-memory data. Conversation history will be maintained separately for each
-session. The data directories currently contain only their `.gitkeep` files.
+For direct LLM, faithfulness to retrieved passages, citation validity and retrieval rounds are N/A. Non-answer outcomes have no grounded-answer scores. A case passes with full correctness, valid citations when applicable and at least 0.5 lexical faithfulness when applicable. These automated checks can miss paraphrases and do not establish factual entailment. The repository includes reference cases; measured Gemini comparisons require genuine recordings.

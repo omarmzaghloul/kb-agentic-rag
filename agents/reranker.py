@@ -1,10 +1,15 @@
 """Relevance-based reranking of retrieved passages."""
 
-from sentence_transformers import CrossEncoder
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from agents.base import BaseAgent
 from agents.state import AgentState
 from schemas import RetrievedChunk
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 
 class RerankerAgent(BaseAgent):
@@ -15,7 +20,10 @@ class RerankerAgent(BaseAgent):
         model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
         model: CrossEncoder | None = None,
     ) -> None:
-        self.model = model if model is not None else CrossEncoder(model_name)
+        if model is None:
+            from sentence_transformers import CrossEncoder
+            model = CrossEncoder(model_name)
+        self.model = model
 
     def run(self, state: AgentState) -> AgentState:
         """Update the relevance order of retrieval candidates."""

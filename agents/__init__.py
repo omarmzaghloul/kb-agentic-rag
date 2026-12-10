@@ -1,1 +1,1 @@
-"""Agent interfaces, workflow state, and orchestration skeletons."""
+"""Agents and shared state for academic question answering."""

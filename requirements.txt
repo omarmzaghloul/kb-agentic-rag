@@ -1,3 +1,7 @@
 pymupdf
 sentence-transformers
 numpy
+streamlit
+python-dotenv
+requests
+pytest

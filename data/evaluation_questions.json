@@ -1,0 +1,154 @@
+[
+  {
+    "id": "a01", "category": "answerable", "expected_status": "answered",
+    "question": "How should I connect a voltmeter, and what does it measure?",
+    "reference": "Connect the voltmeter in parallel across the component to measure potential difference.",
+    "concepts": [["parallel", "across"], ["potential difference", "voltage"]],
+    "sources": ["08_physics_electricity_and_circuits.pdf#3"]
+  },
+  {
+    "id": "a02", "category": "answerable", "expected_status": "answered",
+    "question": "What does specifying velocity tell us beyond specifying speed?",
+    "reference": "Velocity includes direction as well as speed.",
+    "concepts": [["direction", "directional"]],
+    "sources": ["05_physics_forces_and_motion.pdf#2"]
+  },
+  {
+    "id": "a03", "category": "answerable", "expected_status": "answered",
+    "question": "What happens to the total energy in a closed system?",
+    "reference": "The total energy stays constant even as energy transfers between stores.",
+    "concepts": [["constant", "conserved", "same", "unchanged"]],
+    "sources": ["06_physics_energy_work_and_power.pdf#1"]
+  },
+  {
+    "id": "a04", "category": "answerable", "expected_status": "answered",
+    "question": "What property of a sound wave determines its loudness?",
+    "reference": "Sound with greater amplitude is louder.",
+    "concepts": [["amplitude"]],
+    "sources": ["07_physics_waves_and_optics.pdf#12"]
+  },
+  {
+    "id": "a05", "category": "answerable", "expected_status": "answered",
+    "question": "Why do noble gases rarely react?",
+    "reference": "Their outer electron shells are full.",
+    "concepts": [["full", "filled", "complete"], ["shell", "shells", "valence"]],
+    "sources": ["12_chemistry_periodic_table_and_metals.pdf#3"]
+  },
+  {
+    "id": "a06", "category": "answerable", "expected_status": "answered",
+    "question": "What pH does pure neutral water have at room temperature?",
+    "reference": "Its pH is 7.",
+    "concepts": [["7", "seven"]],
+    "sources": ["10_chemistry_acids_bases_and_ph.pdf#2"]
+  },
+  {
+    "id": "a07", "category": "answerable", "expected_status": "answered",
+    "question": "Which three levels of variety does biodiversity include?",
+    "reference": "Biodiversity includes genetic, species and ecosystem diversity.",
+    "concepts": [["genes", "genetic"], ["species"], ["ecosystem", "ecosystems", "habitats"]],
+    "sources": ["20_env_science_biodiversity_and_sustainability.pdf#1"]
+  },
+  {
+    "id": "a08", "category": "answerable", "expected_status": "answered",
+    "question": "How are particles arranged and how do they move in a solid?",
+    "reference": "Particles are packed closely together and vibrate about fixed positions.",
+    "concepts": [["packed", "close", "closely", "lattice"], ["vibrate", "vibrating", "vibrations", "oscillate"]],
+    "sources": ["09_chemistry_states_of_matter_and_atoms.pdf#1"]
+  },
+  {
+    "id": "a09", "category": "answerable", "expected_status": "answered",
+    "question": "What two physical changes cause global sea level to rise as Earth warms?",
+    "reference": "Melting land ice adds water to the sea and warming seawater expands.",
+    "concepts": [["ice", "glaciers"], ["expands", "expansion", "expanding"]],
+    "sources": ["18_env_science_climate_and_air_pollution.pdf#4"]
+  },
+  {
+    "id": "a10", "category": "answerable", "expected_status": "answered",
+    "question": "What do the period numbers on the periodic table tell us?",
+    "reference": "The period is the number of occupied electron shells in the atom.",
+    "concepts": [["occupied", "filled", "containing electrons"], ["shells", "shell", "energy levels"]],
+    "sources": ["12_chemistry_periodic_table_and_metals.pdf#2"]
+  },
+  {
+    "id": "m01", "category": "multi_document", "expected_status": "answered",
+    "question": "Explain how forests act as carbon sinks and how extra carbon dioxide changes the greenhouse effect.",
+    "reference": "Forests take up carbon dioxide through photosynthesis. Extra atmospheric carbon dioxide absorbs more outgoing infrared radiation and warms the surface.",
+    "concepts": [["photosynthesis", "photosynthetic"], ["infrared", "outgoing heat", "thermal radiation"], ["warms", "warming", "warmer", "heat"]],
+    "sources": ["17_env_science_carbon_and_water_cycles.pdf#1", "18_env_science_climate_and_air_pollution.pdf#1"]
+  },
+  {
+    "id": "m02", "category": "multi_document", "expected_status": "answered",
+    "question": "Which motion quantity does a speed-time graph's slope give, and what happens to kinetic energy if speed doubles?",
+    "reference": "The slope gives acceleration. Doubling the speed at the same mass quadruples the kinetic energy.",
+    "concepts": [["acceleration"], ["quadruples", "quadruple", "quadrupled", "four times", "4 times", "fourfold"]],
+    "sources": ["05_physics_forces_and_motion.pdf#5", "06_physics_energy_work_and_power.pdf#3"]
+  },
+  {
+    "id": "m03", "category": "multi_document", "expected_status": "answered",
+    "question": "Which pigment captures energy for photosynthesis, and which greenhouse gas does the process remove from the air?",
+    "reference": "Chlorophyll captures light energy. Photosynthesis takes carbon dioxide out of the atmosphere.",
+    "concepts": [["chlorophyll"], ["carbon dioxide", "co2"]],
+    "sources": ["02_biology_photosynthesis_and_respiration.pdf#2", "17_env_science_carbon_and_water_cycles.pdf#1"]
+  },
+  {
+    "id": "m04", "category": "multi_document", "expected_status": "answered",
+    "question": "What is the instrument for measuring electric current, and what unit measures power?",
+    "reference": "An ammeter measures electric current. The watt is the unit of power.",
+    "concepts": [["ammeter"], ["watt", "watts", "w"]],
+    "sources": ["08_physics_electricity_and_circuits.pdf#2", "06_physics_energy_work_and_power.pdf#6"]
+  },
+  {
+    "id": "f01", "category": "follow_up", "expected_status": "answered",
+    "history": [{"role":"user","content":"What instrument measures electric current?"},{"role":"assistant","content":"An ammeter measures electric current."}],
+    "question": "How should I connect it to the component?",
+    "reference": "Connect the ammeter in series with the component.",
+    "concepts": [["series"]],
+    "sources": ["08_physics_electricity_and_circuits.pdf#2"]
+  },
+  {
+    "id": "f02", "category": "follow_up", "expected_status": "answered",
+    "history": [{"role":"user","content":"What does wavelength mean?"},{"role":"assistant","content":"Wavelength is the distance between two successive peaks."}],
+    "question": "What happens to that distance when frequency goes up but wave speed stays constant?",
+    "reference": "The wavelength decreases as frequency rises at fixed wave speed.",
+    "concepts": [["decreases", "decrease", "shorter", "shortens", "shrinks", "inversely"]],
+    "sources": ["07_physics_waves_and_optics.pdf#3"]
+  },
+  {
+    "id": "f03", "category": "follow_up", "expected_status": "answered",
+    "history": [{"role":"user","content":"Which energy store is associated with motion?"},{"role":"assistant","content":"The kinetic energy store is associated with motion."}],
+    "question": "What happens to it if the same object moves twice as fast?",
+    "reference": "The object's kinetic energy increases fourfold.",
+    "concepts": [["quadruples", "quadruple", "quadrupled", "four times", "4 times", "fourfold"]],
+    "sources": ["06_physics_energy_work_and_power.pdf#3"]
+  },
+  {
+    "id": "x01", "category": "ambiguous", "expected_status": "clarification",
+    "question": "Why is it like that?",
+    "reference": "Ask which object, process or observation the user means."
+  },
+  {
+    "id": "x02", "category": "ambiguous", "expected_status": "clarification",
+    "question": "Can you compare the two from before?",
+    "reference": "Ask the user to name the two items because the conversation has no prior comparison."
+  },
+  {
+    "id": "x03", "category": "ambiguous", "expected_status": "clarification",
+    "question": "What was the value for the other one?",
+    "reference": "Ask which quantity and which item the user is referring to."
+  },
+  {
+    "id": "u01", "category": "unanswerable", "expected_status": "insufficient_evidence",
+    "question": "What serial number does the circuits document give for the voltmeter in our classroom?",
+    "reference": "The document explains voltmeters and gives no classroom instrument serial number."
+  },
+  {
+    "id": "u02", "category": "unanswerable", "expected_status": "insufficient_evidence",
+    "question": "According to these documents, what distance did our school's team travel on its field trip last Friday?",
+    "reference": "The collection gives no record of that trip or its distance."
+  },
+  {
+    "id": "u03", "category": "unanswerable", "expected_status": "insufficient_evidence",
+    "question": "Which exact pH did my group record for our water sample in yesterday's lab?",
+    "reference": "The collection contains general pH information and no measurement from the user's group."
+  }
+]

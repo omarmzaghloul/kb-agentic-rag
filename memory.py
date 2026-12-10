@@ -11,15 +11,12 @@ class ConversationMemory:
 
     def add_message(self, message: ConversationMessage) -> None:
         """Add a message to the session history."""
-        # TODO: Append the message to this session's history.
-        raise NotImplementedError
+        self._messages.append(message)
 
     def get_messages(self) -> list[ConversationMessage]:
         """Return the session messages in conversation order."""
-        # TODO: Return a snapshot of the session history.
-        raise NotImplementedError
+        return self._messages.copy()
 
     def clear(self) -> None:
         """Remove all messages from this session."""
-        # TODO: Clear the stored messages.
-        raise NotImplementedError
+        self._messages.clear()

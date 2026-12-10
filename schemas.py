@@ -1,10 +1,11 @@
-"""Shared records for source documents, retrieval, and conversation history."""
+"""Shared citation format and records for retrieval and conversation history."""
 
+import re
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
 
+CITATION = re.compile(r"\[([A-Z]+[0-9]+[^\[\]\n]*)\]")
 
 
 @dataclass

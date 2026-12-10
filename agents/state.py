@@ -24,6 +24,16 @@ class AgentState:
     retrieval_attempts: int = 0
     answer_revision_attempts: int = 0
     errors: list[str] = field(default_factory=list)
-    events: list[str] = field(default_factory=list)
+    events: list[dict] = field(default_factory=list)
     top_k: int = 3
     retrieval_mode: Literal["semantic", "keyword", "hybrid"] = "hybrid"
+    context_budget: int = 8000  # characters of evidence text
+    needs_planning: bool = False
+    needs_rewrite: bool = False
+    attempted_queries: list[str] = field(default_factory=list)
+    coverage: dict[str, bool] = field(default_factory=dict)
+    missing_information: list[str] = field(default_factory=list)
+    verification: Literal["pass", "revise", "retrieve_more"] | None = None
+    feedback: str = ""
+    decision: str = ""
+    status: str = "pending"
